@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111111'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' fill='white' text-anchor='middle'%3EAI%3C/text%3E%3C/svg%3E">
+  <title>Simulator · Generative AI in Higher Education</title>
+  <!-- Chart.js via CDN (no build step) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body data-page="simulator">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <!-- Logo: save the UP seal as up-seal.png next to this file. script.js falls back to
+             UP's hosted image, then to the "AI" mark, if the file is missing. -->
+        <img class="brand-logo" src="up-seal.png" alt="University of the Philippines seal" width="42" height="42">
+        <span class="brand-mark" hidden>AI</span>
+        <span>GenAI in Higher Education<small>IS 201 · The Anonymous Hackers</small></span>
+      </a>
+      <div class="header-tools">
+        <!-- Sound effects on/off (the choice is remembered) -->
+        <button class="sound-toggle" type="button" aria-pressed="true"><span class="dot"></span><span aria-hidden="true">♪</span> <span class="sound-label">Sound on</span></button>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      </div>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html" data-page="home">Home</a></li>
+          <li><a href="simulator.html" data-page="simulator">Simulator</a></li>
+          <li><a href="how-it-works.html" data-page="how">How the Model Works</a></li>
+          <li><a href="references.html" data-page="references">References &amp; Credits</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <header class="page-head">
+        <h1>Make your choices</h1>
+        <div class="notice notice-slim" role="note">
+          <span class="notice-icon" aria-hidden="true">i</span>
+          <p><strong>Scores are hypothetical.</strong> They illustrate trade-offs between speed, integrity, and learning. They do not predict real grades or classroom results.</p>
+        </div>
+      </header>
+
+      <!-- Mode switch: Student Mode | Teacher Mode -->
+      <div class="mode-bar">
+        <div class="mode-wrap">
+          <div class="mode-switch" id="mode-switch" role="radiogroup" aria-label="Simulator mode"></div>
+        </div>
+        <p class="mode-role" id="mode-role" aria-live="polite"></p>
+      </div>
+
+      <div class="sim-toolbar">
+        <div class="presets" id="presets" aria-label="Preset scenarios"></div>
+        <!-- Present view: hides everything except the simulator (good for the video demo) -->
+        <button type="button" class="btn btn-ghost btn-sm" id="present-btn" aria-pressed="false"><span>Present view</span></button>
+      </div>
+
+      <div class="change-toast" id="change-toast" aria-hidden="true"></div>
+
+      <!-- Compact scores, shown on phones and tablets -->
+      <div class="mini-scores" id="mini-scores" aria-hidden="true"></div>
+
+      <div class="sim-grid">
+        <!-- Decision controls (built by script.js for the current mode) -->
+        <form class="controls" id="controls" aria-label="Decisions" onsubmit="return false;"></form>
+
+        <div class="results">
+          <section class="card chart-card" aria-labelledby="chart-title">
+            <header>
+              <h2 id="chart-title">Indicator scores (0–100)</h2>
+              <ul class="legend" aria-label="Colour key">
+                <li><span class="sw sw-low"></span>Low (below 40)</li>
+                <li><span class="sw sw-mid"></span>Moderate (40–59)</li>
+                <li><span class="sw sw-high"></span>Strong (60+)</li>
+              </ul>
+            </header>
+            <div class="chart-box">
+              <canvas id="scoreChart" role="img" aria-label="Horizontal bar chart of the six indicator scores. Exact values are listed in the score cards below."></canvas>
+            </div>
+            <!-- What the last click changed, right next to the chart -->
+            <div class="last-change" id="last-change" aria-live="polite"></div>
+            <p class="chart-fallback" id="chart-fallback" hidden>The chart library could not load (check your internet connection). All scores are still shown in the cards below.</p>
+          </section>
+
+          <section aria-label="Indicator score details">
+            <div class="score-cards" id="score-cards"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Ethical explanation that updates with the choices -->
+      <section class="stake-section" aria-labelledby="stake-title">
+        <header>
+          <h2 id="stake-title">Who gains, who loses</h2>
+          <p class="small">This updates with your choices. A score of 60 or more counts as a gain, a score below 40 as a loss.</p>
+        </header>
+        <div class="stakes" id="stakes" aria-live="polite"></div>
+      </section>
+
+      <section class="why-section" aria-labelledby="why-title">
+        <header>
+          <h2 id="why-title">Why the scores changed</h2>
+          <p class="small">Score = 50 + main effects + plot twists, capped at 0–100. <a href="how-it-works.html">Full rule list →</a></p>
+        </header>
+        <div class="why-panel" id="why-panel" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <div class="container">
+      <a class="next-card" href="how-it-works.html">
+        <span class="next-text"><strong>See how the model works</strong><span>Every rule and plot twist behind the scores, in IF–THEN–BECAUSE form.</span></span>
+        <span class="next-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>The Anonymous Hackers</strong> · IS 201 Computer Ethics · Final Project, AY 2026–2027</p>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="index.html">Home</a><a href="simulator.html">Simulator</a><a href="how-it-works.html">How the Model Works</a><a href="references.html">References &amp; Credits</a>
+      </nav>
+      <p>Student course project, not an official University of the Philippines website. All rules and scores are hypothetical and illustrative.</p>
+    </div>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>

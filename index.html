@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111111'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' fill='white' text-anchor='middle'%3EAI%3C/text%3E%3C/svg%3E">
+  <title>Generative AI in Higher Education: An Ethics Simulator</title>
+
+</head>
+<body data-page="home">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <!-- Logo: save the UP seal as up-seal.png next to this file. script.js falls back to
+             UP's hosted image, then to the "AI" mark, if the file is missing. -->
+        <img class="brand-logo" src="up-seal.png" alt="University of the Philippines seal" width="42" height="42">
+        <span class="brand-mark" hidden>AI</span>
+        <span>GenAI in Higher Education<small>IS 201 · The Anonymous Hackers</small></span>
+      </a>
+      <div class="header-tools">
+        <!-- Sound effects on/off (the choice is remembered) -->
+        <button class="sound-toggle" type="button" aria-pressed="true"><span class="dot"></span><span aria-hidden="true">♪</span> <span class="sound-label">Sound on</span></button>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      </div>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html" data-page="home">Home</a></li>
+          <li><a href="simulator.html" data-page="simulator">Simulator</a></li>
+          <li><a href="how-it-works.html" data-page="how">How the Model Works</a></li>
+          <li><a href="references.html" data-page="references">References &amp; Credits</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============ HERO: short pitch + a live mini simulator ============ -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <h1>Generative AI in <em>Higher Education</em></h1>
+          <p class="lead">Set a university’s AI policy, then live under it as a teacher or a student. Every choice has a price.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="simulator.html">Open the simulator →</a>
+            <a class="btn btn-ghost btn-lg" href="how-it-works.html">How the model works</a>
+          </div>
+          <!-- Group name and the full names of all members -->
+          <p class="hero-group"><strong>The Anonymous Hackers</strong> Sean Jethro Palacay · Carlo Corcuera · Calvin Galgana · Jude Saberola · Antonecus Yuvienco</p>
+        </div>
+
+        <!-- Live demo: real scores from script.js for three ready-made students -->
+        <aside class="card demo" id="hero-demo" aria-label="Live preview of the simulator">
+          <div class="demo-top">
+            <span class="demo-mascot" id="demo-mascot"></span>
+            <p class="bubble" id="demo-bubble"></p>
+          </div>
+          <div class="demo-presets" id="demo-presets" role="group" aria-label="Try a policy"></div>
+          <ul class="demo-bars" id="demo-bars"></ul>
+          <p class="demo-note">A live preview of University Mode. <a href="simulator.html">Make your own choices →</a></p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ THE SCENARIO (home page text written by Jude) ============ -->
+    <section class="block band-white" id="scenario">
+      <div class="container scenario-grid">
+        <div>
+          <h2>What this simulator models</h2>
+          <p class="scenario-text">This interactive simulator models how students and educators navigate institutional policies on Generative AI in higher education. As a university student completing a graded assignment, you make key decisions regarding prompting strategies, source verification, disclosure, and tool access under differing course policies. Each combination of choices reveals how individual habits and institutional rules directly impact learning quality, academic integrity, equity of access, policy governance, computing sustainability, and time efficiency.</p>
+        </div>
+        <div class="notice notice-big" role="note">
+          <span class="notice-icon" aria-hidden="true">i</span>
+          <p>All scores generated by the simulator are purely hypothetical and illustrative to demonstrate the natural trade-offs between speed, integrity, and learning, rather than serving as real-world grade predictions.</p>
+        </div>
+      </div>
+
+      <!-- Societal significance and affected stakeholders -->
+      <div class="container context-grid">
+        <div class="context-card">
+          <h3>Why it matters</h3>
+          <p>Generative AI is now part of how students write and how teachers prepare lessons. A university has to decide what to allow, what to provide, and what to require. Those policies shape who actually learns, who is treated fairly, whose data is protected, and who carries the risk when AI output is wrong.</p>
+        </div>
+        <div class="context-card">
+          <h3>Who is affected</h3>
+          <ul class="stakeholders">
+            <li><strong>Students</strong> Their learning, their grades, and their integrity record.</li>
+            <li><strong>Students with less money</strong> Paid AI tools can give classmates an advantage.</li>
+            <li><strong>Teachers</strong> Their workload, and whether they can trust the work they grade.</li>
+            <li><strong>University administrators</strong> They set the policy, buy the licences, and answer for student data.</li>
+            <li><strong>The wider community</strong> Employers who rely on what graduates know, and the environment, which carries the energy cost of AI requests.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="modes">
+      <div class="container">
+        <h2>Three ways to play</h2>
+        <p>Our assigned scenario is Scenario 4, Generative AI in Universities: institutional policy on GenAI in teaching, assessment, and admin. University Mode sets the policy. Teacher Mode and Student Mode show teaching and assessment under it. All three share six indicators and one scoring formula, and University Mode adds Privacy Protection.</p>
+        <ul class="summary-grid three" id="home-modes"></ul>
+      </div>
+    </section>
+
+    <section class="block band-dark" id="video">
+      <div class="container">
+        <h2>Watch the walkthrough</h2>
+        <p class="small">All five members present the scenario, the model, a live demo, and the references.</p>
+        <!-- TO ADD THE VIDEO: paste the YouTube video ID into data-video-id below.
+             Example: for https://www.youtube.com/watch?v=AbC123xyz the ID is AbC123xyz -->
+        <div class="video-frame" data-video-id="">
+          <div class="video-placeholder">
+            <div class="play" aria-hidden="true"></div>
+            <p><strong>Video coming soon.</strong></p>
+            <p class="small">The group's walkthrough video will appear here.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block band-white">
+      <div class="container">
+        <h2>What the simulator measures</h2>
+        <p class="small">Every indicator starts at 50 and stays between 0 and 100. Higher is always better. Privacy Protection appears in University Mode only.</p>
+        <ul class="summary-grid four" id="home-indicators"></ul>
+      </div>
+    </section>
+
+    <div class="container">
+      <a class="next-card" href="simulator.html">
+        <span class="next-text"><strong>Try the simulator</strong><span>Set the policy or pick a role, make your choices, and watch the scores move.</span></span>
+        <span class="next-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>The Anonymous Hackers</strong> · IS 201 Computer Ethics · Final Project, AY 2026–2027</p>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="index.html">Home</a><a href="simulator.html">Simulator</a><a href="how-it-works.html">How the Model Works</a><a href="references.html">References &amp; Credits</a>
+      </nav>
+      <p>Student course project, not an official University of the Philippines website. All rules and scores are hypothetical and illustrative.</p>
+    </div>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>
