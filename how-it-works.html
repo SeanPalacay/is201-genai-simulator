@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111111'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' fill='white' text-anchor='middle'%3EAI%3C/text%3E%3C/svg%3E">
-  <title>How the Model Works · Generative AI in Higher Education</title>
+  <title>How the Model Works · Generative AI in Universities</title>
 
 </head>
 <body data-page="how">
@@ -20,7 +20,7 @@
              UP's hosted image, then to the "AI" mark, if the file is missing. -->
         <img class="brand-logo" src="up-seal.png" alt="University of the Philippines seal" width="42" height="42">
         <span class="brand-mark" hidden>AI</span>
-        <span>GenAI in Higher Education<small>IS 201 · The Anonymous Hackers</small></span>
+        <span>GenAI in Universities<small>IS 201 · The Anonymous Hackers</small></span>
       </a>
       <div class="header-tools">
         <!-- Sound effects on/off (the choice is remembered) -->
@@ -42,13 +42,13 @@
     <div class="container wide">
       <header class="page-head">
         <h1>How the model works</h1>
-        <p class="lead">The simulator is a transparent, rule-based model of institutional policy on generative AI. University Mode sets the policy, and Teacher Mode and Student Mode show teaching and assessment under it. Every number on the Simulator page comes from the rules on this page.</p>
+        <p class="lead">The simulator is a transparent, rule-based model. It shows how two policies (the AI tool the university provides and the course AI policy) and a student’s own choices shape one graded assignment. Every number on the Simulator page comes from the rules on this page.</p>
         <ul class="toc" aria-label="On this page">
           <li><a href="#scoring">Scoring formula</a></li>
           <li><a href="#weights">Point values</a></li>
           <li><a href="#indicators">Indicators</a></li>
           <li><a href="#concepts">Course concepts</a></li>
-          <li><a href="#rules">Rules by mode</a></li>
+          <li><a href="#rules">The rules</a></li>
           <li><a href="#tradeoff">No perfect score</a></li>
           <li><a href="#limitations">Assumptions &amp; limitations</a></li>
         </ul>
@@ -56,7 +56,7 @@
 
       <section class="block" id="scoring">
         <h2>1. Scoring formula</h2>
-        <p>The scoring system is the same in all three modes. <strong>Every indicator starts at 50.</strong> Each decision fires one <em>main rule</em> that adds or subtracts points. <em>Plot twists</em> (interaction rules) add extra points when two specific choices are selected together. The final score is capped between 0 and 100. Higher is always better.</p>
+        <p><strong>Every indicator starts at 50.</strong> Each decision fires one <em>main rule</em> that adds or subtracts points. <em>Plot twists</em> (interaction rules) add extra points when two specific choices are selected together. The final score is capped between 0 and 100. Higher is always better.</p>
         <div class="formula">
           Score = 50 + main effects + plot twists<br>
           → then capped to the range 0–100
@@ -74,30 +74,29 @@
           <table class="data-table stack">
             <thead><tr><th scope="col">Size</th><th scope="col">Meaning</th><th scope="col">Example from the model</th></tr></thead>
             <tbody>
-              <tr><th scope="row">±5</th><td data-label="Meaning">Small or indirect effect</td><td data-label="Example">A few unverified web links cost a little integrity (Student R5: I −5)</td></tr>
-              <tr><th scope="row">±10</th><td data-label="Meaning">Moderate, clear effect</td><td data-label="Example">Verified library sources build understanding (Student R6: L +10)</td></tr>
-              <tr><th scope="row">±15</th><td data-label="Meaning">Strong effect</td><td data-label="Example">Letting the AI invent the references (Student R4: I −15)</td></tr>
-              <tr><th scope="row">±20</th><td data-label="Meaning">The strongest effect a single choice can have</td><td data-label="Example">Copy-pasting takes the most learning away (Student R1: L −20)</td></tr>
+              <tr><th scope="row">±5</th><td data-label="Meaning">Small or indirect effect</td><td data-label="Example">A few unverified web links cost a little integrity (R5: I −5)</td></tr>
+              <tr><th scope="row">±10</th><td data-label="Meaning">Moderate, clear effect</td><td data-label="Example">Verified library sources build understanding (R6: L +10)</td></tr>
+              <tr><th scope="row">±15</th><td data-label="Meaning">Strong effect</td><td data-label="Example">Letting the AI invent the references (R4: I −15)</td></tr>
+              <tr><th scope="row">±20</th><td data-label="Meaning">The strongest effect a single choice can have</td><td data-label="Example">Copy-pasting takes the most learning away (R1: L −20)</td></tr>
             </tbody>
           </table>
         </div>
-        <p>Plot twists use the same scale (5 to 15 points) and are kept smaller than the largest main rules, so a combination sharpens a result without overturning it. University Mode was first drafted on a finer scale and then rounded to these four sizes, so that all three modes can be compared. All sizes are hypothetical: they show direction and relative weight, not measured amounts.</p>
+        <p>Plot twists use the same scale (5 to 15 points) and are kept smaller than the largest main rules, so a combination sharpens a result without overturning it. All sizes are hypothetical: they show direction and relative weight, not measured amounts.</p>
       </section>
 
       <section class="block" id="indicators">
         <h2>3. The six indicators</h2>
-        <p>All three modes use the same six indicators, and University Mode adds a seventh, Privacy Protection. Three indicators cover the required areas: Equity and Social Justice, Technology Governance, and Computing and Sustainability.</p>
+        <p>The simulator has six indicators. Three of them cover the required areas: Equity and Social Justice, Technology Governance, and Computing and Sustainability.</p>
         <div class="table-wrap">
           <table class="data-table stack">
             <thead><tr><th scope="col">Code</th><th scope="col">Indicator</th><th scope="col">High score means</th><th scope="col">Course area</th></tr></thead>
             <tbody>
-              <tr><th scope="row">L</th><td data-label="Indicator">Quality of Learning</td><td data-label="High score means">Student/teacher actually understands; students learn correctly</td><td data-label="Course area">Additional: education</td></tr>
+              <tr><th scope="row">L</th><td data-label="Indicator">Quality of Learning</td><td data-label="High score means">The student actually understands the material</td><td data-label="Course area">Additional: education</td></tr>
               <tr><th scope="row">I</th><td data-label="Indicator">Academic/Professional Integrity</td><td data-label="High score means">Work is honest, owned, and transparent</td><td data-label="Course area">Ethical frameworks</td></tr>
               <tr><th scope="row">E</th><td data-label="Indicator">Equity of Access / Inclusion</td><td data-label="High score means">Fair to people with less money or different needs</td><td data-label="Course area">Equity and Social Justice</td></tr>
               <tr><th scope="row">G</th><td data-label="Indicator">Governance and Policy Alignment</td><td data-label="High score means">Follows clear rules and protects data</td><td data-label="Course area">Technology Governance</td></tr>
               <tr><th scope="row">S</th><td data-label="Indicator">Sustainability</td><td data-label="High score means">Fewer / lighter AI requests</td><td data-label="Course area">Computing and Sustainability</td></tr>
-              <tr><th scope="row">T</th><td data-label="Indicator">Time Efficiency</td><td data-label="High score means">Task is finished quickly; in University Mode, the policy costs little staff time</td><td data-label="Course area">Additional: trade-off</td></tr>
-              <tr><th scope="row">P</th><td data-label="Indicator">Privacy Protection</td><td data-label="High score means">Only the data needed is kept, for only as long as needed (University Mode only)</td><td data-label="Course area">Privacy, Data, and Digital Rights</td></tr>
+              <tr><th scope="row">T</th><td data-label="Indicator">Time Efficiency</td><td data-label="High score means">The assignment is finished quickly</td><td data-label="Course area">Additional: trade-off</td></tr>
             </tbody>
           </table>
         </div>
@@ -107,24 +106,23 @@
         <h2>4. Course concepts applied</h2>
         <p>These areas decide which indicators exist and which way the rules point. Each rule in Section 5 lists the concepts it applies.</p>
         <ul class="limits">
-          <li><strong>Equity and Social Justice</strong>The Equity of Access indicator. In University Mode, strict detection without trained staff or human review falls hardest on non-native English writers, and limits on university tools favour students who can pay for their own (University R3, R9, R15, R16, R18, X1). In Student Mode, paid tools, campus licences, and course rules decide who gets an advantage (R10–R12, R14, R15, X3, X6). In Teacher Mode, generic lessons leave some learners out (R6, R14, X4).</li>
-          <li><strong>Technology Governance and Responsible Innovation</strong>The Governance indicator. Faculty training, record-keeping, and human review decide whether a person or a tool is accountable (University R7–R10, R16–R18). Course AI policies and disclosure do the same for students (Student R9, R13–R16), and school policy and checking do it for teachers (Teacher R11–R14, R17–R19, X7).</li>
-          <li><strong>Computing and Sustainability</strong>The Sustainability indicator. The university's compute policy and how much it scans set its AI footprint (University R3, R13–R15, X4). Long prompting and paid models send more and heavier requests (Student R1, R3, R11; Teacher R6, R8, R11).</li>
-          <li><strong>Ethical frameworks and professional responsibility</strong>The Integrity indicator. Honesty, ownership of work, and transparency about AI use (University R1–R6, R16–R18; Student R4, R7, R9; Teacher R9, R12, R14).</li>
-          <li><strong>Artificial intelligence</strong>The Quality of Learning indicator, and human oversight of automated decisions. Overreliance on AI, invented references, detector errors, and the need for a person to check AI output (University R3, R7–R9, R16–R18, X2; Student R1, R3, R4; Teacher R9, R12, R13).</li>
-          <li><strong>Privacy, data, and digital rights</strong>The Privacy Protection indicator. Data minimisation and proportionality under RA 10173 decide how long student data is kept (University R3, R10–R12, X3). A campus licence keeps student data under contract (Student R12), and teachers leave student names out of prompts (Teacher R7).</li>
+          <li><strong>Equity and Social Justice</strong>The Equity of Access indicator. Paid tools, free tiers, and campus licences decide who gets an advantage, and clear course rules apply to every student equally (R10–R12, R14, R15, X3, X6).</li>
+          <li><strong>Technology Governance and Responsible Innovation</strong>The Governance indicator. The course AI policy, disclosure, and the university's own licensed tool decide whether AI use follows clear rules (R7, R9, R12–R16, X2, X8).</li>
+          <li><strong>Computing and Sustainability</strong>The Sustainability indicator. Long back-and-forth prompting and stronger paid models send more and heavier AI requests (R1, R3, R11).</li>
+          <li><strong>Ethical frameworks and professional responsibility</strong>The Integrity indicator. Honesty, ownership of work, and transparency about AI use (R1–R9, R13–R15, X2, X4, X7, X8).</li>
+          <li><strong>Artificial intelligence</strong>The Quality of Learning indicator. Overreliance on AI, invented references, and the need for a person to check AI output (R1, R3, R4, R8, X1, X4, X7).</li>
+          <li><strong>Privacy, data, and digital rights</strong>A university licence keeps student data under a contract that can protect it, in line with the Data Privacy Act (R12).</li>
         </ul>
       </section>
 
       <section class="block" id="rules">
-        <h2>5. Rules by mode (IF–THEN–BECAUSE)</h2>
+        <h2>5. The rules (IF–THEN–BECAUSE)</h2>
         <p>Every rule states what it does (THEN), why (BECAUSE), the course concepts it applies, its weight, and the assumption it rests on. A rule tagged <span class="basis basis-src" style="display:inline-block;margin:0">Informed by</span> takes its direction from one of our <a href="references.html">references</a>. A rule tagged <span class="basis" style="display:inline-block;margin:0">Group reasoning</span> rests on the group's own argument. In both cases the <em>size</em> of the effect is the group's judgment.</p>
 
         <h3 class="mt-s">Evidence behind the rules</h3>
         <div class="table-wrap"><table class="data-table stack evidence" id="evidence"></table></div>
 
-        <h3 class="mt-s">The rules</h3>
-        <p>Choose a mode to see its rules.</p>
+        <h3 class="mt-s">All rules and plot twists</h3>
         <div class="tabs" id="mode-tabs" role="tablist" aria-label="Rule set"></div>
         <div id="mode-panels"></div>
         <noscript><p>Please enable JavaScript to view the rule lists.</p></noscript>
@@ -132,8 +130,8 @@
 
       <section class="block" id="tradeoff">
         <h2>6. Why no combination can max all six bars</h2>
-        <p>Every mode has a built-in cost. In University Mode, the policies that protect integrity and fairness, such as full human review and comprehensive training, take staff time, and scanning every submission buys integrity at the cost of fairness and privacy. In Student Mode and Teacher Mode, the choices that raise Quality of Learning and Integrity take longer: a long tutoring dialogue, finding verified sources, fact-checking, and disclosing AI use all subtract from Time Efficiency. The fastest choices (copy-paste, no references, no checking) add to Time Efficiency but cut learning and integrity. Sustainability pulls the same way: the long back-and-forth that teaches the most also sends the most AI requests.</p>
-        <p>So there is no perfect score. You always give something up. The table under each mode's rules in Section 5 shows the result of testing every combination.</p>
+        <p>Time Efficiency is the built-in trade-off. The choices that raise Quality of Learning and Integrity take longer: a long tutoring dialogue, finding verified sources, fact-checking, and disclosing AI use all subtract from Time Efficiency. The fastest choices (copy-paste, no references, no checking) add to Time Efficiency but cut learning and integrity. Sustainability pulls the same way: the long back-and-forth that teaches the most also sends the most AI requests.</p>
+        <p>So there is no perfect score. You always give something up. The table at the end of Section 5 shows the result of testing every combination.</p>
       </section>
 
       <section class="block" id="limitations">
@@ -142,15 +140,12 @@
           <li><strong>All point values are assumptions.</strong>The size of each effect is the group's reasoned judgment, chosen to show direction and relative weight. It is not a measurement.</li>
           <li><strong>Some rules are informed by sources, the rest are group reasoning.</strong>Each rule in Section 5 is tagged, and the evidence table there lists what each source shows. Rules about detector errors, invented references, checking, policy, and age limits draw on our references. Rules about effort, stakes, and level rest on the group's own reasoning, with the assumption stated.</li>
           <li><strong>Effects simply add up.</strong>Apart from the plot twists, each rule adds independently. Real choices may combine in more complex ways.</li>
-          <li><strong>One snapshot.</strong>Each mode models one policy package, one lesson, or one graded assignment, not a whole semester or long-term habits.</li>
-          <li><strong>Detection tools are imperfect.</strong>A “Scan Everything” policy is not the same as accurate detection. AI detectors have documented false positives, especially for non-native English writers (Liang et al., 2023).</li>
-          <li><strong>Staff time is a rough proxy.</strong>In University Mode, Time Efficiency stands for staff workload. It does not count money, hiring, or software costs.</li>
+          <li><strong>One assignment.</strong>The model follows a single graded assignment, not a whole semester or long-term habits.</li>
           <li><strong>Sustainability counts requests only.</strong>It reflects fewer or lighter AI requests. It does not measure actual energy or water use.</li>
-          <li><strong>The three modes are not linked.</strong>A policy set in University Mode does not carry over into Teacher Mode or Student Mode. Each mode is its own model.</li>
-          <li><strong>Some decisions are context, not choices.</strong>In Student Mode the course AI policy, subject stakes, and level describe the situation the student is in. The student does not control them.</li>
-          <li><strong>People differ.</strong>The model treats every student and teacher the same. Real outcomes depend on skill, subject, and the AI tool used.</li>
-          <li><strong>Some perspectives are missing.</strong>The model does not represent students with disabilities who use AI as an assistive tool, students writing in a second language, working students, parents of younger pupils, library and IT staff, or the companies and workers behind AI tools.</li>
-          <li><strong>Institutional detail is simplified.</strong>University Mode covers policy on detection, disclosure, training, student data, energy, and human review. Other administrative uses of AI, such as admissions or student records, are left out.</li>
+          <li><strong>Some decisions are context, not choices.</strong>The AI tool the university provides, the course AI policy, the subject stakes, and the student's level describe the situation the student is in. The student does not control them. They are in the model because they are where policy enters.</li>
+          <li><strong>People differ.</strong>The model treats every student the same. Real outcomes depend on skill, subject, and the AI tool used.</li>
+          <li><strong>Some perspectives are missing.</strong>The model takes the student's point of view only. It does not represent teachers, university administrators, students with disabilities who use AI as an assistive tool, students writing in a second language, working students, or the companies and workers behind AI tools.</li>
+          <li><strong>Only assessment is modelled.</strong>Our scenario also names teaching and administration. Those are left out, and university policy appears only as the AI tool students can access and the course AI policy.</li>
           <li><strong>Scores are capped.</strong>A total below 0 or above 100 is shown as 0 or 100, so extreme combinations can hide part of an effect.</li>
         </ul>
       </section>

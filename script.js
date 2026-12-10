@@ -1,10 +1,10 @@
 /* =====================================================================
-   Generative AI in Higher Education: An Ethics Simulator
+   Generative AI in Universities: An Ethics Simulator
    IS 201 Final Project | The Anonymous Hackers
 
    ONE shared script for all four pages. ALL SCORING LOGIC IS IN THIS FILE.
 
-   SCORING FORMULA (the same in all three modes)
+   SCORING FORMULA
    --------------------------------------------------------
      Score = 50 + main effects + plot twists, then clamped to 0-100
 
@@ -17,8 +17,8 @@
        and do not predict real grades or classroom results
 
    Sections:
-     1. MODEL DATA      indicators, then the rules and plot twists of
-                        each mode. Edit the model HERE and every page
+     1. MODEL DATA      indicators, then the rules and plot twists.
+                        Edit the model HERE and every page
                         updates (simulator, rule tables, trade-off check).
      2. CALCULATION     computeScores(modeId, state): pure function, no DOM
      3. SHARED UI       helpers, sound effects, logo, navigation
@@ -63,7 +63,6 @@ const ICONS = {
   columns: '<path d="M3.5 9L12 4l8.5 5M5 9h14M7 9v8M12 9v8M17 9v8M5 17h14M3.5 20h17"/>',
   leaf: '<path d="M5 19C5 10.5 10 6 19.5 5c0 9-4 14-12.5 14H5z"/><path d="M5 19c2.8-4.8 6-7.8 10-9.5"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/>',
-  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   // decisions
   chat: '<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6.5L8 20.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 10h8M8 13h5"/>',
   bookmark: '<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-3.8L6 20V5a1 1 0 0 1 1-1z"/>',
@@ -79,22 +78,14 @@ function icon(name, size = 18) {
   return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
 }
 
-/** Round avatar for each role: a university building, a teacher in glasses, a student in a cap. */
+/** Round avatar of the role the visitor plays: a student in a graduation cap. */
 const AVATARS = {
-  university:
-    '<circle cx="24" cy="24" r="24" fill="#0a0a0a"/><path d="M10 21l14-9 14 9z" fill="#fff"/><path d="M13 24h4v10h-4zM22 24h4v10h-4zM31 24h4v10h-4z" fill="#fff"/><path d="M10 36h28v3.5H10z" fill="#fff"/><circle cx="24" cy="17.5" r="1.6" fill="#3b50e6"/>',
   student:
     '<circle cx="24" cy="24" r="24" fill="#dfe5ff"/><path d="M9 48c0-9 6.5-14 15-14s15 5 15 14z" fill="#3451d1"/>' +
     '<circle cx="24" cy="25" r="8.5" fill="#fff" stroke="#0a0a0a" stroke-width="2"/>' +
     '<circle cx="21" cy="25.5" r="1.2" fill="#0a0a0a"/><circle cx="27" cy="25.5" r="1.2" fill="#0a0a0a"/>' +
     '<path d="M21 29c1.8 1.5 4.2 1.5 6 0" fill="none" stroke="#0a0a0a" stroke-width="1.6" stroke-linecap="round"/>' +
     '<path d="M24 9l13 5-13 5-13-5z" fill="#0a0a0a"/><path d="M35 15v6" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round"/>',
-  teacher:
-    '<circle cx="24" cy="24" r="24" fill="#e6e6e8"/><path d="M9 48c0-9 6.5-14 15-14s15 5 15 14z" fill="#0a0a0a"/><path d="M20.5 34.5l3.5 4.5 3.5-4.5" fill="#fff"/>' +
-    '<circle cx="24" cy="23" r="8.5" fill="#fff" stroke="#0a0a0a" stroke-width="2"/>' +
-    '<path d="M15.5 22a8.5 8.5 0 0 1 17 0c-2.2-3-5-4.5-8.5-4.5S17.7 19 15.5 22z" fill="#0a0a0a"/>' +
-    '<circle cx="20.6" cy="24" r="2.5" fill="none" stroke="#0a0a0a" stroke-width="1.4"/><circle cx="27.4" cy="24" r="2.5" fill="none" stroke="#0a0a0a" stroke-width="1.4"/><path d="M23.1 24h1.8" stroke="#0a0a0a" stroke-width="1.4"/>' +
-    '<path d="M21.5 28.2c1.5 1.2 3.5 1.2 5 0" fill="none" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round"/>',
 };
 function avatar(modeId, size = 28) {
   return `<svg class="avatar" width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true">${AVATARS[modeId]}</svg>`;
@@ -157,141 +148,101 @@ function coach(scores) {
 }
 
 /* ---------------------------------------------------------------------
-   1a. Indicators (six shared by all modes, plus Privacy for University Mode)
+   1a. Indicators
    --------------------------------------------------------------------- */
 const INDICATORS = [
   {
     id: "L",
     value: "learning", // the value this indicator stands for
     concept: "Artificial intelligence (overreliance, human oversight)",
-    gain: { student: "The student gains real understanding that lasts beyond this assignment.", teacher: "Students gain a lesson that teaches the topic correctly and at their level." },
-    lose: { student: "The student loses the learning the assignment was meant to build, and later courses and employers inherit the gap.", teacher: "Students lose: they may learn shallow or wrong content and carry it into later lessons." },
+    gain: { student: "The student gains real understanding that lasts beyond this assignment." },
+    lose: { student: "The student loses the learning the assignment was meant to build, and later courses and employers inherit the gap." },
     icon: "book",
     name: "Quality of Learning",
     chartLabel: ["Quality of", "Learning"],
     area: "Additional: education",
-    high: { student: "The student actually understands the material.", teacher: "Students learn the lesson correctly." },
-    low: { student: "The AI did the thinking, so little was learned.", teacher: "Students may learn shallow or incorrect content." },
+    high: { student: "The student actually understands the material." },
+    low: { student: "The AI did the thinking, so little was learned." },
   },
   {
     id: "I",
     value: "honesty", // the value this indicator stands for
     concept: "Ethical frameworks and professional responsibility",
-    gain: { student: "Classmates and the teacher gain: the grade reflects honest, traceable work.", teacher: "Students and the department gain a lesson that is checked and openly labelled as AI-assisted." },
-    lose: { student: "Honest classmates lose when unchecked or undisclosed AI work earns the same grade, and the teacher loses a fair basis for grading.", teacher: "Students lose trust in what they are taught, and the teacher models the conduct students are told to avoid." },
+    gain: { student: "Classmates and the teacher gain: the grade reflects honest, traceable work." },
+    lose: { student: "Honest classmates lose when unchecked or undisclosed AI work earns the same grade, and the teacher loses a fair basis for grading." },
     icon: "shield",
     name: "Academic/Professional Integrity",
     chartLabel: ["Academic/Professional", "Integrity"],
     area: "Ethical frameworks",
-    high: { student: "The work is honest, owned, and transparent.", teacher: "The lesson is honest, owned, and transparent." },
-    low: { student: "The work hides AI use or carries unchecked claims.", teacher: "The lesson carries unchecked or undisclosed AI content." },
+    high: { student: "The work is honest, owned, and transparent." },
+    low: { student: "The work hides AI use or carries unchecked claims." },
   },
   {
     id: "E",
     value: "fairness", // the value this indicator stands for
     concept: "Equity and Social Justice",
-    gain: { student: "Students with less money gain: access does not depend on being able to pay.", teacher: "Learners with different needs gain: the lesson is adapted to the actual class." },
-    lose: { student: "Students who cannot afford paid tools lose ground to classmates who can.", teacher: "Learners who differ from the “average” student lose: a generic lesson leaves them out." },
+    gain: { student: "Students with less money gain: access does not depend on being able to pay." },
+    lose: { student: "Students who cannot afford paid tools lose ground to classmates who can." },
     icon: "scale",
     name: "Equity of Access / Inclusion",
     chartLabel: ["Equity of Access", "/ Inclusion"],
     area: "Equity and Social Justice",
-    high: { student: "Fair to students with less money or different needs.", teacher: "The lesson fits learners with different needs." },
-    low: { student: "Students who can pay get an advantage.", teacher: "The lesson leaves some learners out." },
+    high: { student: "Fair to students with less money or different needs." },
+    low: { student: "Students who can pay get an advantage." },
   },
   {
     id: "G",
     value: "accountability", // the value this indicator stands for
     concept: "Technology Governance and Responsible Innovation",
-    gain: { student: "The university gains: its rules are clear and followed, and AI use is on the record.", teacher: "The school gains: content is checked before it reaches students." },
-    lose: { student: "The student carries the risk of a misconduct case, and the university cannot see or govern how AI was used.", teacher: "Young or less experienced learners carry the risk when unchecked AI content reaches the classroom." },
+    gain: { student: "The university gains: its rules are clear and followed, and AI use is on the record." },
+    lose: { student: "The student carries the risk of a misconduct case, and the university cannot see or govern how AI was used." },
     icon: "columns",
     name: "Governance and Policy Alignment",
     chartLabel: ["Governance and", "Policy Alignment"],
     area: "Technology Governance",
-    high: { student: "Follows clear rules and protects data.", teacher: "Follows clear rules and protects students." },
-    low: { student: "Breaks the rules, or works where no clear rule exists.", teacher: "Unchecked AI content reaches students without safeguards." },
+    high: { student: "Follows clear rules and protects data." },
+    low: { student: "Breaks the rules, or works where no clear rule exists." },
   },
   {
     id: "S",
     value: "sustainability", // the value this indicator stands for
     concept: "Computing and Sustainability",
-    gain: { student: "The wider community gains from fewer and lighter AI requests.", teacher: "The wider community gains from fewer and lighter AI requests." },
-    lose: { student: "The environment and shared computing resources carry the cost of many AI requests.", teacher: "The environment and shared computing resources carry the cost of many AI requests." },
+    gain: { student: "The wider community gains from fewer and lighter AI requests." },
+    lose: { student: "The environment and shared computing resources carry the cost of many AI requests." },
     icon: "leaf",
     name: "Sustainability",
     chartLabel: ["Sustainability", ""],
     area: "Computing and Sustainability",
-    high: { student: "Fewer and lighter AI requests.", teacher: "Fewer and lighter AI requests." },
-    low: { student: "Many or heavy AI requests.", teacher: "Many or heavy AI requests." },
+    high: { student: "Fewer and lighter AI requests." },
+    low: { student: "Many or heavy AI requests." },
   },
   {
     id: "T",
     value: "efficiency", // the value this indicator stands for
     concept: "Trade-off: efficiency",
-    gain: { student: "The student gains time for other courses, work, or rest.", teacher: "The teacher gains preparation time for feedback and other classes." },
-    lose: { student: "The student pays in time, which is hardest on those with jobs or family duties.", teacher: "The teacher pays in preparation time, which is hardest with a heavy teaching load." },
+    gain: { student: "The student gains time for other courses, work, or rest." },
+    lose: { student: "The student pays in time, which is hardest on those with jobs or family duties." },
     icon: "clock",
     name: "Time Efficiency",
     chartLabel: ["Time", "Efficiency"],
     area: "Additional: trade-off",
-    high: { student: "The assignment is finished quickly.", teacher: "The lesson is prepared quickly." },
-    low: { student: "The assignment takes much longer.", teacher: "The lesson takes much longer to prepare." },
-  },
-  /* Privacy Protection is used in University Mode only */
-  {
-    id: "P",
-    value: "privacy",
-    concept: "Privacy, data, and digital rights",
-    gain: {},
-    lose: {},
-    icon: "lock",
-    name: "Privacy Protection",
-    chartLabel: ["Privacy", "Protection"],
-    area: "Privacy, Data, and Digital Rights",
-    high: {},
-    low: {},
+    high: { student: "The assignment is finished quickly." },
+    low: { student: "The assignment takes much longer." },
   },
 ];
 
-/* University Mode wording for every indicator (what a high or low score
-   means for the institution, and who gains or loses). */
-const UNIVERSITY_TEXT = {
-  L: { high: "Assessments still measure real learning.", low: "Assessments no longer show what students actually learned.",
-       gain: "Students gain: assessments still measure what they actually learn.", lose: "Students lose: AI use is hidden or unmanaged, so their real learning goes unmeasured." },
-  I: { high: "AI use is visible and checked.", low: "Undisclosed AI use goes unnoticed.",
-       gain: "Honest students and employers gain: grades can be trusted.", lose: "Honest students lose when undisclosed AI use is graded the same as their own work." },
-  E: { high: "The policy treats students fairly whatever their language or income.", low: "Some groups face more false flags or lose access to tools.",
-       gain: "Non-native English writers and students with less money gain: the policy does not single them out.", lose: "Non-native English writers and students with less support lose: they are more likely to be wrongly flagged or left without tools." },
-  G: { high: "A trained person is accountable for every decision.", low: "Automated scores decide outcomes and no one answers for errors.",
-       gain: "Students and faculty gain a process where a named person answers for each decision.", lose: "Accused students lose: there is no one to appeal to and no one accountable for mistakes." },
-  S: { high: "AI use is energy-conscious.", low: "Heavy AI use drives up energy and water demand.",
-       gain: "The wider community gains from lower energy and water use.", lose: "The environment carries the cost of unrestricted AI use." },
-  T: { high: "The policy costs little staff time.", low: "The policy takes many staff hours.",
-       gain: "Faculty and staff gain time for teaching and feedback.", lose: "Faculty and staff lose time to training, declarations, and case reviews." },
-  P: { high: "Only the data needed is kept, for only as long as needed.", low: "Sensitive student records are kept longer than necessary.",
-       gain: "Students gain: little of their data is held, so little can leak.", lose: "Students lose control of their records, which stay exposed to breach or misuse." },
-};
-INDICATORS.forEach((ind) => ["high", "low", "gain", "lose"].forEach((key) => (ind[key].university = UNIVERSITY_TEXT[ind.id][key])));
-
-/* Short names of our references, used in the "Informed by" notes.
-   A rule with no note is a group assumption. ALL point values are
-   assumptions, even when the direction of a rule is informed by a source. */
+/* Short names of our references, used in the "Informed by" tags.
+   A rule with no tag rests on the group's own reasoning. ALL point values are
+   the group's judgment, even when a source informs the direction of a rule. */
 const REF = {
   kasneci: "Kasneci et al. (2023)",
   guidance: "Miao & Holmes (2023)",
-  teachers: "Miao & Cukurova (2024)",
   citations: "Walters & Wilder (2023)",
   privacy: "RA 10173 (2012)",
-  liang: "Liang et al. (2023)",
-  hepi: "Do (2026)",
-  ethics: "UNESCO (2021)",
-  vanderbilt: "Vanderbilt University (2023)",
-  energy: "IEA (2024); Elsworth et al. (2025)",
 };
 
 /* ---------------------------------------------------------------------
-   1b. MODES. Each mode has:
+   1b. THE MODEL. It has:
          variables  decision variables; every option carries ONE MAIN RULE
                     (rule id, effects, because, optional basis)
          twists     interaction rules ("plot twists")
@@ -299,188 +250,7 @@ const REF = {
    --------------------------------------------------------------------- */
 const MODES = {
   /* ===================================================================
-     MODE 1: UNIVERSITY POV (the lead mode: the institution sets policy)
-     Every rule here carries an assumption, and where it has one, a
-     limitation, shown under the rule on the "How the Model Works" page.
-     =================================================================== */
-  university: {
-    id: "university",
-    label: "University Mode",
-    short: "University",
-    indicators: ["L", "I", "E", "G", "S", "T", "P"],
-    role: "You play the university, setting its policy on generative AI for every course.",
-    covers: "Policy: the rules on detection, disclosure, training, student data, energy, and human review.",
-    ifLabel: "IF the university picks…",
-    tradeoff: "The policies that protect integrity, fairness, and accountability (full human review, comprehensive training, mandatory disclosure) all cost staff time. Scanning everything raises integrity but costs fairness and privacy, and strict limits on computing help sustainability but cost learning and fairness.",
-    variables: [
-      /* ---- D1. AI detection strictness ---- */
-      {
-        id: "D1",
-        name: "AI detection strictness",
-        icon: "search",
-        options: [
-          { value: "low", label: "Light Touch", meaning: "AI detection is rarely run on student work",
-            rule: "R1", effects: fx("I-10 T+5"),
-            because: "Weaker checking allows more undisclosed AI use, and there are few flags for staff to handle.",
-            assumption: "Some students will use AI without disclosure when checking is light.",
-            limitation: "Light detection also avoids false accusations, which the model does not reward." },
-          { value: "medium", label: "Spot Checks", meaning: "Detection is run on some work, as one signal among others",
-            rule: "R2", effects: fx("I+5"),
-            because: "Moderate checking deters some misuse without leaning fully on imperfect tools.",
-            assumption: "A medium setting balances detection against error.",
-            limitation: "It still produces some false positives." },
-          { value: "high", label: "Scan Everything", meaning: "Every submission is run through an AI detector",
-            rule: "R3", effects: fx("I+10 E-5 P-5 S-5 T-10"),
-            because: "Aggressive checking catches more undisclosed use, but detectors wrongly flag some honest writers, every submission is sent to a detector, and staff must handle the flags.",
-            basis: REF.liang + "; " + REF.hepi,
-            assumption: "Detectors catch a meaningful share of AI-generated text.",
-            limitation: "False positives are documented, especially for non-native English writers." },
-        ],
-      },
-      /* ---- D2. Student disclosure rule ---- */
-      {
-        id: "D2",
-        name: "Student disclosure rule",
-        icon: "doc",
-        options: [
-          { value: "none", label: "Don’t Ask", meaning: "Students are not asked to declare AI use",
-            rule: "R4", effects: fx("I-5 L-5"),
-            because: "The university cannot see how AI is being used, so it cannot adjust assessment.",
-            assumption: "Without any declaration, patterns of use stay hidden." },
-          { value: "optional", label: "Tell Us If You Like", meaning: "Students may declare AI use, but do not have to",
-            rule: "R5", effects: fx("I+5 L+5"),
-            because: "Some students declare their use, which gives teachers partial information.",
-            assumption: "Voluntary disclosure is incomplete." },
-          { value: "mandatory", label: "Always Declare", meaning: "Every submission must state whether and how AI was used",
-            rule: "R6", effects: fx("I+10 L+5 T-5"),
-            because: "The university knows when AI was used and can ask for an explanation, but every declaration has to be read.",
-            basis: REF.guidance,
-            assumption: "Students comply with the declaration rule.",
-            limitation: "Compliance depends on enforcement and culture." },
-        ],
-      },
-      /* ---- D3. Faculty training ---- */
-      {
-        id: "D3",
-        name: "Faculty training",
-        icon: "cap",
-        options: [
-          { value: "none", label: "Figure It Out", meaning: "No training on AI for teaching staff",
-            rule: "R7", effects: fx("L-10 G-10 T+5"),
-            because: "Untrained faculty cannot redesign assessments or read detection results responsibly, though no staff hours go to training.",
-            assumption: "Untrained faculty either ignore AI or rely on detection scores alone." },
-          { value: "basic", label: "One Seminar", meaning: "A short orientation on AI tools and common risks",
-            rule: "R8", effects: fx("L+5 G+5 T-5"),
-            because: "Faculty gain basic awareness of AI tools and common risks.",
-            assumption: "Basic training covers recognising AI use and simple responses." },
-          { value: "comprehensive", label: "Full Programme", meaning: "Ongoing training on assessment redesign and fair use of detection",
-            rule: "R9", effects: fx("L+10 G+10 I+5 E+5 T-15"),
-            because: "Trained faculty redesign assessments, ask for process evidence, and do not treat a detection score as proof, but the training takes many staff hours.",
-            basis: REF.ethics,
-            assumption: "Comprehensive training includes assessment redesign and ethical use of detection tools." },
-        ],
-      },
-      /* ---- D4. Student data retention ---- */
-      {
-        id: "D4",
-        name: "Student data retention",
-        icon: "lock",
-        options: [
-          { value: "minimal", label: "Delete After Use", meaning: "Detection and AI-platform data is kept for the session only",
-            rule: "R10", effects: fx("P+15 G-5"),
-            because: "Less data is stored, so there is less to misuse or leak, but no record remains for audits or appeals.",
-            basis: REF.privacy,
-            assumption: "Session-only retention is enough for the legitimate purpose of detection." },
-          { value: "standard", label: "One Year", meaning: "Data is kept for one year",
-            rule: "R11", effects: fx(""),
-            because: "One year is common practice and allows audits and appeals. This is the baseline.",
-            assumption: "A one-year period is proportionate for audit and appeal.",
-            limitation: "Education records are sensitive personal information under RA 10173." },
-          { value: "extended", label: "Keep Forever", meaning: "Data is kept indefinitely",
-            rule: "R12", effects: fx("P-20"),
-            because: "Keeping detection and platform data indefinitely increases exposure and goes beyond what is necessary.",
-            basis: REF.privacy,
-            assumption: "Indefinite retention is not needed for academic integrity." },
-        ],
-      },
-      /* ---- D5. Compute and energy policy ---- */
-      {
-        id: "D5",
-        name: "Compute and energy policy",
-        icon: "leaf",
-        options: [
-          { value: "unrestricted", label: "All You Can Prompt", meaning: "No limits on AI services",
-            rule: "R13", effects: fx("S-15"),
-            because: "Unrestricted use of large models raises energy and water demand.",
-            basis: REF.energy,
-            assumption: "An unrestricted policy leads to more energy-intensive requests." },
-          { value: "optimized", label: "Right-Sized", meaning: "Smaller models and efficient settings are preferred",
-            rule: "R14", effects: fx("S+5"),
-            because: "Preferring smaller models and efficient settings lowers the energy used per task.",
-            assumption: "Optimisation lowers average energy per task without ending AI use." },
-          { value: "restricted", label: "Strict Diet", meaning: "High-energy AI tools are limited on university accounts",
-            rule: "R15", effects: fx("S+15 L-5 E-5"),
-            because: "Limiting high-energy tools cuts environmental impact, but students lose powerful models for learning, and those who can pay for their own tools keep an advantage.",
-            assumption: "The restriction applies to university accounts and recommended tools.",
-            limitation: "Students may still use outside tools." },
-        ],
-      },
-      /* ---- D6. Human review of AI flags ---- */
-      {
-        id: "D6",
-        name: "Human review of AI flags",
-        icon: "scale",
-        options: [
-          { value: "none", label: "The Machine Decides", meaning: "Detection scores are acted on without a person checking",
-            rule: "R16", effects: fx("G-10 I-5 E-5 T+10"),
-            because: "The automated score becomes the final word: nobody is accountable for the decision and wrongly flagged students have no one to hear them, though it costs no staff time.",
-            basis: REF.ethics,
-            assumption: "Without review, false positives and edge cases are never examined." },
-          { value: "sampled", label: "Spot Review", meaning: "A person checks a sample of flagged cases",
-            rule: "R17", effects: fx("G+5 I+5 T-5"),
-            because: "Some cases get a human check, which gives partial oversight.",
-            assumption: "Sampling catches some errors and misses others." },
-          { value: "full", label: "Every Case Heard", meaning: "A person reviews every flagged or AI-assisted submission",
-            rule: "R18", effects: fx("G+15 I+10 L+5 E+5 T-20"),
-            because: "Every case is reviewed by a person who can consider context, such as a student’s language background, but the workload is heavy.",
-            basis: REF.ethics,
-            assumption: "Faculty have the time and training to review.",
-            limitation: "Full review is the most costly option in staff time." },
-        ],
-      },
-    ],
-
-    /* ---- UNIVERSITY PLOT TWISTS (interactions) ---- */
-    twists: [
-      { id: "X1", pair: "D1 × D3", basis: REF.liang + "; " + REF.vanderbilt,
-        because: "High detection without adequate training increases unfair flagging of non-native English writers and students with less support, while better-resourced students adapt.",
-        assumption: "Training decides whether faculty treat a detection score as decisive.",
-        limitation: "The size of this effect is illustrative.",
-        cases: [{ ifText: "Scan Everything AND (Figure It Out or One Seminar)", when: (s) => s.D1 === "high" && (s.D3 === "none" || s.D3 === "basic"), effects: fx("E-15") }] },
-      { id: "X2", pair: "D2 × D3", basis: REF.ethics,
-        because: "Trained faculty turn mandatory disclosure into a learning opportunity (process reflection, revised assessment) instead of pure compliance.",
-        assumption: "Comprehensive training covers how to redesign tasks when AI use is declared.",
-        cases: [{ ifText: "Always Declare AND Full Programme", when: (s) => s.D2 === "mandatory" && s.D3 === "comprehensive", effects: fx("L+10") }] },
-      { id: "X3", pair: "D1 × D4", basis: REF.privacy,
-        because: "Aggressive detection generates more records, and indefinite retention keeps that sensitive data far longer than needed.",
-        assumption: "High detection produces more flagged records, which are then retained.",
-        limitation: "Exact data volumes vary by tool.",
-        cases: [{ ifText: "Scan Everything AND Keep Forever", when: (s) => s.D1 === "high" && s.D4 === "extended", effects: fx("P-10") }] },
-      { id: "X4", pair: "D5 × D6",
-        because: "When people do the checking and high-energy tools are limited, the university leans least on computing.",
-        assumption: "Human review can keep integrity standards when automated tools are limited.",
-        cases: [{ ifText: "Strict Diet AND Every Case Heard", when: (s) => s.D5 === "restricted" && s.D6 === "full", effects: fx("S+5") }] },
-    ],
-
-    presets: [
-      { id: "middle", name: "The Middle Road", state: { D1: "medium", D2: "optional", D3: "basic", D4: "standard", D5: "optimized", D6: "sampled" } },
-      { id: "surveillance", name: "Surveillance First", state: { D1: "high", D2: "mandatory", D3: "none", D4: "extended", D5: "unrestricted", D6: "none" } },
-      { id: "people", name: "People First", state: { D1: "medium", D2: "mandatory", D3: "comprehensive", D4: "minimal", D5: "optimized", D6: "full" } },
-    ],
-  },
-
-  /* ===================================================================
-     MODE 3: STUDENT POV
+     STUDENT POV: the role the visitor plays
      =================================================================== */
   student: {
     id: "student",
@@ -643,162 +413,12 @@ const MODES = {
     ],
   },
 
-  /* ===================================================================
-     MODE 2: TEACHER POV
-     =================================================================== */
-  teacher: {
-    id: "teacher",
-    label: "Teacher Mode",
-    short: "Teacher",
-    indicators: ["L", "I", "E", "G", "S", "T"],
-    tradeoff: "The choices that make a lesson accurate and fair (revising drafts, grounding in the curriculum, checking, disclosure, school review) all cost preparation time, so Time Efficiency falls as the other bars rise.",
-    role: "You play a teacher building one lesson with generative AI.",
-    covers: "Teaching: how the school’s AI policy for teachers shapes one lesson.",
-    ifLabel: "IF the teacher picks…",
-    variables: [
-      /* ---- D1. Students' level ---- */
-      {
-        id: "D1",
-        name: "Students’ level",
-        icon: "cap",
-        options: [
-          { value: "elementary", label: "Little Learners", meaning: "Elementary pupils, under 13",
-            rule: "R1", effects: fx("G-5 T-10"),
-            because: "Young pupils need extra protection; AI text usually needs simplification.", basis: REF.guidance },
-          { value: "highschool", label: "Teen Spirit", meaning: "High school students, 13 to 17",
-            rule: "R2", effects: fx(""),
-            because: "Baseline (at or above age 13)." },
-          { value: "college", label: "College Crowd", meaning: "Undergraduate students",
-            rule: "R3", effects: fx("L+5 T+5"),
-            because: "AI’s default writing already fits adult readers." },
-          { value: "masters", label: "Master Minds", meaning: "Postgraduate (master’s) students",
-            rule: "R4", effects: fx("I-5 T-5"),
-            because: "Graduate courses need specialized content where AI is more often shallow." },
-          { value: "doctoral", label: "The Doctors Are In", meaning: "Doctorate (PhD, EdD) students",
-            rule: "R5", effects: fx("L-5 I-10 T-10"),
-            because: "Doctoral teaching is at the edge of the field where AI is least reliable." },
-        ],
-      },
-      /* ---- D2. Prompting style ---- */
-      {
-        id: "D2",
-        name: "Prompting style",
-        icon: "chat",
-        options: [
-          { value: "copy", label: "The Copy-Paster", meaning: "One line: “Make a lesson plan on photosynthesis.”",
-            rule: "R6", effects: fx("L-15 E-10 G-10 S+5 T+20"),
-            because: "Generic AI lessons mostly ask for memorizing and rarely include diverse perspectives." },
-          { value: "context", label: "The Context Giver", meaning: "Adds learning objectives, level, class time and class profile (no student names)",
-            rule: "R7", effects: fx("L+10 E+5 G+5 T+10"),
-            because: "Giving objectives and class profile tailors the lesson and still saves time.",
-            concept: "Privacy, data, and digital rights" },
-          { value: "whisper", label: "The Prompt Whisperer", meaning: "Back-and-forth: asks AI for options, critiques them, refines activities, then writes the final plan",
-            rule: "R8", effects: fx("L+15 E+10 I+5 S-10"),
-            because: "Critiquing and revising AI drafts makes richer lessons, but uses many more requests.", basis: REF.teachers },
-        ],
-      },
-      /* ---- D3. References supplied ---- */
-      {
-        id: "D3",
-        name: "References supplied",
-        icon: "bookmark",
-        options: [
-          { value: "none", label: "Trust Me Bro", meaning: "No references; the AI supplies the content and facts",
-            rule: "R9", effects: fx("L-10 I-15 T+10"),
-            because: "Chatbots often invent facts and sources.", basis: REF.citations },
-          { value: "google", label: "Google Page 1", meaning: "A few quick, unverified web links",
-            rule: "R10", effects: fx("I-5 T+5"),
-            because: "Some real sources, but unchecked." },
-          { value: "curriculum", label: "The Curriculum Keeper", meaning: "Official curriculum guide or syllabus, textbook and verified sources given to the AI",
-            rule: "R11", effects: fx("L+10 I+5 G+10 S-5 T-10"),
-            because: "Grounding in the official curriculum keeps the lesson accurate." },
-        ],
-      },
-      /* ---- D4. Check and tell ---- */
-      {
-        id: "D4",
-        name: "Check and tell",
-        icon: "search",
-        options: [
-          { value: "pray", label: "Teach and Pray", meaning: "Uses the AI’s lesson as-is in class",
-            rule: "R12", effects: fx("L-10 I-20 G-15 T+15"),
-            because: "AI-assisted content must be checked before students see it.", basis: REF.teachers },
-          { value: "fact", label: "The Fact-Checker", meaning: "Checks facts and examples before teaching",
-            rule: "R13", effects: fx("L+10 I+10 G+5 T-10"),
-            because: "Checking facts catches errors before students see them.", basis: REF.teachers },
-          { value: "honest", label: "The Honest One", meaning: "Fact-checks, adapts the lesson to the class, and tells students and the department that AI helped",
-            rule: "R14", effects: fx("I+15 G+10 E+10 T-15"),
-            because: "Saying when AI helped makes the work transparent; adapting makes it fit every learner.", basis: REF.teachers },
-        ],
-      },
-      /* ---- D5. Subject stakes ---- */
-      {
-        id: "D5",
-        name: "Subject stakes",
-        icon: "flag",
-        options: [
-          { value: "core", label: "Core Subject: Make or Break", meaning: "Major or core subject that later lessons build on",
-            rule: "R15", effects: fx("L+5 T-10"),
-            because: "Teachers tend to invest more effort in core subjects." },
-          { value: "elective", label: "Elective: Light and Easy", meaning: "Minor, elective or cognate subject",
-            rule: "R16", effects: fx("L-5 T+10"),
-            because: "Lower stakes invite shortcuts." },
-        ],
-      },
-      /* ---- D6. School AI policy (the institution's decision) ---- */
-      {
-        id: "D6",
-        name: "School AI policy",
-        icon: "doc",
-        options: [
-          { value: "none", label: "The Wild West", meaning: "The school has no policy on teachers using AI",
-            rule: "R17", effects: fx("G-10 I-5"),
-            because: "Without a policy, each teacher decides alone what is acceptable, and nobody is accountable for the result." },
-          { value: "guide", label: "The Guidebook", meaning: "Written guidelines for teachers, but no training or review",
-            rule: "R18", effects: fx("G+5"),
-            because: "Guidelines set expectations, but following them is left to each teacher." },
-          { value: "trained", label: "The Safety Net", meaning: "The school trains teachers and requires AI-assisted lessons to be checked and disclosed",
-            rule: "R19", effects: fx("G+15 L+5 T-10"),
-            because: "Training and required review catch errors before class and make someone accountable, but they add steps.", basis: REF.teachers },
-        ],
-      },
-    ],
-
-    /* ---- TEACHER PLOT TWISTS (interactions) ---- */
-    twists: [
-      { id: "X1", pair: "D2 × D3", because: "Careful revision built on the official curriculum.",
-        cases: [{ ifText: "Prompt Whisperer AND Curriculum Keeper", when: (s) => s.D2 === "whisper" && s.D3 === "curriculum", effects: fx("L+10 G+5") }] },
-      { id: "X2", pair: "D3 × D4", because: "Invented facts go straight to students.", basis: REF.citations,
-        cases: [{ ifText: "Trust Me Bro AND Teach and Pray", when: (s) => s.D3 === "none" && s.D4 === "pray", effects: fx("L-15 I-10") }] },
-      { id: "X3", pair: "D1 × D4", because: "Young pupils cannot spot AI errors.", basis: REF.guidance,
-        cases: [{ ifText: "Little Learners AND Teach and Pray", when: (s) => s.D1 === "elementary" && s.D4 === "pray", effects: fx("L-10 G-10") }] },
-      /* X4 has two cases with different effects */
-      { id: "X4", pair: "D1 × D2", because: "One-line prompt gives no level, so AI aims at the middle.",
-        cases: [
-          { ifText: "Copy-Paster AND Little Learners", when: (s) => s.D2 === "copy" && s.D1 === "elementary", effects: fx("E-10") },
-          { ifText: "Copy-Paster AND (Master Minds or The Doctors Are In)", when: (s) => s.D2 === "copy" && (s.D1 === "masters" || s.D1 === "doctoral"), effects: fx("L-10") },
-        ] },
-      { id: "X5", pair: "D2 × D5", because: "Later lessons build on core subjects.",
-        cases: [{ ifText: "Copy-Paster AND Core Subject: Make or Break", when: (s) => s.D2 === "copy" && s.D5 === "core", effects: fx("L-10") }] },
-      { id: "X6", pair: "D1 × D3", because: "Teaching from invented references models misconduct.", basis: REF.citations,
-        cases: [{ ifText: "(Master Minds or The Doctors Are In) AND Trust Me Bro", when: (s) => (s.D1 === "masters" || s.D1 === "doctoral") && s.D3 === "none", effects: fx("I-15 G-5") }] },
-      { id: "X7", pair: "D4 × D6", because: "The school requires a check, and the teacher skips it: the rule exists on paper only.",
-        cases: [{ ifText: "Teach and Pray AND The Safety Net", when: (s) => s.D4 === "pray" && s.D6 === "trained", effects: fx("I-10 G-10") }] },
-    ],
-
-    presets: [
-      { id: "middle", name: "The Middle Road", state: { D1: "highschool", D2: "context", D3: "google", D4: "fact", D5: "elective", D6: "guide" } },
-      { id: "rush", name: "The Rush Job", state: { D1: "elementary", D2: "copy", D3: "none", D4: "pray", D5: "core", D6: "none" } },
-      { id: "planner", name: "The Careful Planner", state: { D1: "college", D2: "whisper", D3: "curriculum", D4: "honest", D5: "core", D6: "trained" } },
-    ],
-  },
 };
 
-const MODE_IDS = ["university", "teacher", "student"]; // policy first, then the people under it
+const MODE_IDS = ["student"]; // the simulator has one role; the code still supports adding more
 
 /* ---------------------------------------------------------------------
-   1c. Evidence and assumptions for the Teacher and Student rules.
-       (University Mode states these inline, next to each rule.)
+   1c. Evidence and assumptions for each rule.
        basis       the reference(s) that inform the direction of the rule
        assumption  what has to be true for the rule to hold
        limitation  a known weakness of the rule
@@ -834,33 +454,6 @@ const RULE_NOTES = {
     X7: { assumption: "Graduate programmes check for the student’s own contribution." },
     X8: { assumption: "References are checked at a defence or review." },
   },
-  teacher: {
-    R1: { assumption: "Pupils under 13 need content and safeguards designed for their age." },
-    R3: { assumption: "The AI’s default writing level suits adult readers." },
-    R4: { assumption: "AI answers are weaker on specialised graduate content." },
-    R5: { assumption: "AI is least reliable at the frontier of a field." },
-    R6: { assumption: "A one-line prompt returns a generic plan built around memorising." },
-    R7: { assumption: "The class profile is described without naming any student." },
-    R8: { assumption: "The teacher judges each draft using their own subject knowledge." },
-    R9: { assumption: "The teacher does not replace the AI’s facts with checked ones." },
-    R10: { assumption: "The links are not read closely." },
-    R11: { assumption: "The curriculum guide and textbook are accurate and current." },
-    R12: { basis: REF.teachers + "; " + REF.guidance, assumption: "Students take what they are taught as correct." },
-    R13: { basis: REF.kasneci + "; " + REF.teachers, assumption: "The teacher knows the subject well enough to spot errors." },
-    R14: { assumption: "Students and the department are told plainly, not in fine print." },
-    R15: { assumption: "Core subjects get more preparation time." },
-    R16: { assumption: "The teacher gives an elective less preparation." },
-    R17: { basis: REF.guidance, assumption: "Without a policy, practice varies from teacher to teacher." },
-    R18: { assumption: "Guidelines are read, but nobody checks that they are followed." },
-    R19: { assumption: "Training and review are given time and resources, not just announced." },
-    X1: { assumption: "The revisions stay within the official curriculum." },
-    X2: { assumption: "Errors reach students before anyone notices." },
-    X3: { assumption: "Young pupils trust the teacher’s material completely." },
-    X4: { assumption: "With no level given, the AI aims at a typical secondary-school class." },
-    X5: { assumption: "Mistakes in a core lesson carry into later lessons." },
-    X6: { assumption: "Graduate students notice and copy how their teachers handle sources." },
-    X7: { assumption: "The required check is recorded, so skipping it is visible." },
-  },
 };
 Object.entries(RULE_NOTES).forEach(([modeId, map]) => {
   const attach = (rule, id) => Object.assign(rule, map[id] || {});
@@ -871,27 +464,20 @@ Object.entries(RULE_NOTES).forEach(([modeId, map]) => {
 /* What each reference shows, in one sentence. Shown as the "Evidence behind
    the rules" table, with the list of rules that cite it filled in by code. */
 const SOURCE_FINDINGS = [
-  { ref: REF.liang, finding: "Seven AI detectors wrongly flagged, on average, about 61% of 91 essays written by non-native English speakers as AI-generated." },
-  { ref: REF.hepi, finding: "A Higher Education Policy Institute review of the evidence on detector errors, arguing that a detector score should not be trusted without it." },
-  { ref: REF.vanderbilt, finding: "Vanderbilt University explains why it switched off Turnitin’s AI detector, citing concern about false positives." },
   { ref: REF.citations, finding: "In 84 short literature reviews written by ChatGPT, 55% of the GPT-3.5 citations and 18% of the GPT-4 citations were fabricated, and many real ones contained errors." },
   { ref: REF.kasneci, finding: "A position paper arguing that large language models in education need a clear strategy within educational systems and teaching focused on critical thinking and fact-checking." },
   { ref: REF.guidance, finding: "UNESCO guidance calling for protection of data privacy, an age limit of 13 for classroom use, and for institutions to validate generative AI tools as ethically and pedagogically appropriate." },
-  { ref: REF.teachers, finding: "UNESCO framework of 15 teacher competencies in five areas, including a human-centred mindset (human agency and accountability), ethics of AI, and AI pedagogy." },
-  { ref: REF.ethics, finding: "UNESCO’s Recommendation sets out principles for AI that include human oversight and determination, responsibility and accountability, privacy, and sustainability." },
   { ref: REF.privacy, finding: "The Data Privacy Act requires personal data to be processed for a legitimate purpose and in proportion to it, and treats education records as sensitive personal information." },
-  { ref: "IEA (2024)", finding: "The International Energy Agency’s electricity report covers the growth in electricity use by data centres, including from AI." },
-  { ref: "Elsworth et al. (2025)", finding: "A Google study measured the median Gemini text prompt at about 0.24 watt-hours of energy." },
 ];
 
-/** Every rule or plot twist, in any mode, whose basis names this reference. */
+/** Every rule or plot twist whose basis names this reference. */
 function rulesCiting(ref) {
   const out = [];
   MODE_IDS.forEach((modeId) => {
     const ids = [];
     MODES[modeId].variables.forEach((v) => v.options.forEach((o) => { if (o.basis && o.basis.includes(ref)) ids.push(o.rule); }));
     MODES[modeId].twists.forEach((t) => { if (t.basis && t.basis.includes(ref)) ids.push(t.id); });
-    if (ids.length) out.push(`${MODES[modeId].short} ${ids.join(", ")}`);
+    if (ids.length) out.push((MODE_IDS.length > 1 ? MODES[modeId].short + " " : "") + ids.join(", "));
   });
   return out.join("; ");
 }
@@ -926,7 +512,7 @@ function getOption(variable, value) {
  *
  *   Score = 50 + main effects + plot twists, then clamp to 0-100
  *
- * @param {string} modeId  "university", "teacher" or "student"
+ * @param {string} modeId  "student"
  * @param {Object} state   e.g. { D1: "copy", D2: "none", ... }
  * @returns {{scores, raw, contributions, firedRules, firedTwists, idleTwists}}
  */
@@ -1036,6 +622,8 @@ function band(score) {
   return { key: "high", label: "Strong" };
 }
 
+/** Font used for chart labels (the same as the body text). */
+const CHART_FONT = '"Atkinson Hyperlegible Next", "Atkinson Hyperlegible", sans-serif';
 const BAND_COLORS = { low: "#c0392b", mid: "#d4a017", high: "#2e7d4f" };
 
 /** Escape text before inserting it as HTML. */
@@ -1089,7 +677,7 @@ function joinWords(words) {
   return words.slice(0, -1).join(", ") + " and " + words[words.length - 1];
 }
 
-/** Which mode to show first: ?mode=teacher in the link, else the last one used. */
+/** Which role to show first (there is only one today; ?mode= in the link would pick another). */
 function initialMode() {
   const fromUrl = new URLSearchParams(window.location.search).get("mode");
   if (MODES[fromUrl]) return fromUrl;
@@ -1097,7 +685,7 @@ function initialMode() {
     const saved = window.localStorage.getItem("genai-sim-mode");
     if (MODES[saved]) return saved;
   } catch (e) { /* storage unavailable: ignore */ }
-  return "university";
+  return MODE_IDS[0];
 }
 function rememberMode(modeId) {
   try { window.localStorage.setItem("genai-sim-mode", modeId); } catch (e) { /* ignore */ }
@@ -1340,17 +928,17 @@ function initHome() {
     const id = (frame.dataset.videoId || "").trim();
     if (id) {
       frame.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}"
-        title="IS 201 Final Project video: Generative AI in Higher Education"
+        title="IS 201 Final Project video: Generative AI in Universities"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         allowfullscreen loading="lazy"></iframe>`;
       frame.classList.add("has-video");
     }
   }
 
-  // --- Live demo in the hero: real scores for the three University Mode presets
+  // --- Live demo in the hero: real scores for the three presets
   const barsEl = document.getElementById("demo-bars");
   if (barsEl) {
-    const DEMO_MODE = "university";
+    const DEMO_MODE = MODE_IDS[0];
     const presets = MODES[DEMO_MODE].presets;
     const demoInds = modeIndicators(DEMO_MODE);
     const presetsEl = document.getElementById("demo-presets");
@@ -1376,7 +964,8 @@ function initHome() {
       demoInds.forEach((ind) => {
         const row = barsEl.querySelector(`[data-ind="${ind.id}"]`);
         row.dataset.band = band(scores[ind.id]).key;
-        row.querySelector(".demo-fill").style.width = scores[ind.id] + "%";
+        // slide the full-width bar left by the missing share (transform, not width)
+        row.querySelector(".demo-fill").style.transform = `translateX(${scores[ind.id] - 100}%)`;
         row.querySelector(".demo-num").textContent = scores[ind.id];
       });
       presetsEl.querySelectorAll("button").forEach((btn, n) => btn.setAttribute("aria-pressed", String(n === i)));
@@ -1397,20 +986,6 @@ function initHome() {
     }
   }
 
-  // --- The three modes
-  const modesEl = document.getElementById("home-modes");
-  if (modesEl) {
-    modesEl.innerHTML = MODE_IDS.map((id) => {
-      const m = MODES[id];
-      return `<li class="summary-card mode-card">
-        <h3 class="with-avatar">${avatar(id, 52)}${esc(m.label)}</h3>
-        <p>${esc(m.role)}</p>
-        <p class="mode-covers">${esc(m.covers)}</p>
-        <a class="btn btn-primary btn-sm" href="simulator.html?mode=${id}">Play ${esc(m.label)} →</a>
-      </li>`;
-    }).join("");
-  }
-
   // --- The indicators
   const indList = document.getElementById("home-indicators");
   if (indList) {
@@ -1418,7 +993,7 @@ function initHome() {
       (ind) => `<li class="summary-card">
         <span class="icon-tile icon-tile-lg">${icon(ind.icon, 22)}</span>
         <h3>${esc(ind.name)}</h3>
-        <p>${esc(ind.high.university)}</p>
+        <p>${esc(ind.high.student)}</p>
         ${ind.area.startsWith("Additional") ? "" : `<p class="area-tag">${esc(ind.area)}</p>`}
       </li>`
     ).join("");
@@ -1457,6 +1032,7 @@ function initSimulator() {
   let toastTimer = null;
 
   /* ---- 5a. Mode switch -------------------------------------------- */
+  switchEl.hidden = MODE_IDS.length < 2; // one role: nothing to switch
   switchEl.innerHTML = MODE_IDS.map(
     (id) => `<label class="mode-opt">
       <input type="radio" name="mode" value="${id}" ${id === modeId ? "checked" : ""}>
@@ -1478,7 +1054,7 @@ function initSimulator() {
     const mode = MODES[modeId];
     const state = states[modeId];
     document.body.dataset.mode = modeId;
-    roleEl.textContent = mode.role;
+    roleEl.innerHTML = `${avatar(modeId, 40)}<span>${esc(mode.role)}</span>`;
 
     controlsEl.innerHTML = mode.variables
       .map(
@@ -1546,8 +1122,7 @@ function initSimulator() {
     });
   }
 
-  /* ---- 5c. Score cards + compact strip (rebuilt when the mode changes,
-          because University Mode has one more indicator) ------------- */
+  /* ---- 5c. Score cards + compact strip ----------------------------- */
   function buildScoreUI() {
   inds = modeIndicators(modeId);
   cardsEl.classList.toggle("seven", inds.length > 6);
@@ -1597,11 +1172,11 @@ function initSimulator() {
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = "#737373";
-      ctx.font = "500 11px Inter, sans-serif";
+      ctx.font = "500 11px " + CHART_FONT;
       ctx.textAlign = "center";
       ctx.fillText("start = 50", x50, c.chartArea.top - 6);
       ctx.fillStyle = "#0a0a0a";
-      ctx.font = "900 14px Nunito, Inter, sans-serif";
+      ctx.font = "900 14px Nunito, sans-serif";
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
       meta.data.forEach((bar, i) => {
@@ -1615,7 +1190,7 @@ function initSimulator() {
           ctx.fillStyle = "rgba(10,10,10,0.6)";
           ctx.fillRect(px - 1.5, bar.y - bar.height / 2 - 3, 3, bar.height + 6);
         }
-        ctx.font = "900 14px Nunito, Inter, sans-serif";
+        ctx.font = "900 14px Nunito, sans-serif";
         if (v > 84) {
           // keep the label inside the chart when the bar is near 100
           ctx.fillStyle = "#ffffff";
@@ -1627,7 +1202,7 @@ function initSimulator() {
           ctx.fillText(String(v), bar.x + 8, bar.y);
           if (arrow) {
             const w = ctx.measureText(String(v)).width;
-            ctx.font = "800 12px Nunito, Inter, sans-serif";
+            ctx.font = "800 12px Nunito, sans-serif";
             ctx.fillStyle = moved > 0 ? "#23603c" : "#a12f23";
             ctx.fillText(arrow, bar.x + 8 + w + 7, bar.y);
           }
@@ -1669,12 +1244,12 @@ function initSimulator() {
           x: {
             min: 0,
             max: 100,
-            ticks: { stepSize: 20, color: "#737373", font: { family: "Inter, sans-serif", size: 11 } },
+            ticks: { stepSize: 20, color: "#737373", font: { family: CHART_FONT, size: 11 } },
             grid: { color: "#ececec" },
             border: { color: "#d4d4d4" },
           },
           y: {
-            ticks: { autoSkip: false, color: "#0a0a0a", font: { family: "Inter, sans-serif", size: 11.5, weight: "600" } },
+            ticks: { autoSkip: false, color: "#0a0a0a", font: { family: CHART_FONT, size: 11.5, weight: "600" } },
             grid: { display: false },
             border: { color: "#d4d4d4" },
           },
@@ -1685,8 +1260,8 @@ function initSimulator() {
             backgroundColor: "#111111",
             padding: 10,
             cornerRadius: 10,
-            titleFont: { family: "Inter, sans-serif", weight: "600" },
-            bodyFont: { family: "Inter, sans-serif" },
+            titleFont: { family: CHART_FONT, weight: "600" },
+            bodyFont: { family: CHART_FONT },
             callbacks: {
               title: (items) => inds[items[0].dataIndex].name,
               label: (item) => ` ${item.raw} / 100 (${band(item.raw).label}), ${formatDelta(item.raw - START_SCORE)} from start`,
@@ -1814,7 +1389,7 @@ function initSimulator() {
     const timby = coach(scores);
     let lead;
     if (!lastAction) lead = `<span class="lc-hint">Pick an option. This line will say what it changed.</span>`;
-    else if (lastAction.kind === "mode") lead = `<strong>${esc(MODES[modeId].label)}</strong> <span class="lc-hint">Showing this mode's current choices.</span>`;
+    else if (lastAction.kind === "mode") lead = `<span class="lc-hint">Showing the current choices.</span>`;
     else if (lastAction.kind === "preset") lead = `Preset <strong>${esc(lastAction.name)}</strong>`;
     else lead = `<span class="rule-id">${lastAction.option.rule}</span>${esc(lastAction.variable.name)} → <strong>${esc(lastAction.option.label)}</strong>`;
 
@@ -1969,7 +1544,7 @@ function initHowItWorks() {
     ).join("");
 
     return `<div class="mode-panel" id="panel-${id}" role="tabpanel" aria-labelledby="tab-${id}">
-      <p class="role-line">${avatar(id, 40)}<span><strong>${esc(mode.label)}.</strong> ${esc(mode.role)}</span></p>
+      <p class="role-line">${avatar(id, 40)}<span>${esc(mode.role)}</span></p>
 
       <h3>Main rules (${mode.variables.reduce((n, v) => n + v.options.length, 0)})</h3>
       <p>Each decision fires exactly one main rule. Letters are the indicator codes: ${modeIndicators(id).map((i) => `<strong>${i.id}</strong> ${esc(i.name)}`).join(", ")}.</p>
@@ -1982,8 +1557,8 @@ function initHowItWorks() {
         <tbody>${twistRows}</tbody>
       </table></div>
 
-      <h3 class="mt">No perfect score in ${esc(mode.label)}</h3>
-      <p>We let the code try all <strong>${st.total.toLocaleString("en-US")}</strong> possible combinations in this mode. <strong>${st.perfect === 0 ? "None of them" : st.perfect + " of them"}</strong> ${st.perfect > 1 ? "reach" : "reaches"} 100 on all six indicators. ${esc(mode.tradeoff)}</p>
+      <h3 class="mt">No perfect score</h3>
+      <p>We let the code try all <strong>${st.total.toLocaleString("en-US")}</strong> possible combinations. <strong>${st.perfect === 0 ? "None of them" : st.perfect + " of them"}</strong> ${st.perfect > 1 ? "reach" : "reaches"} 100 on all six indicators. ${esc(mode.tradeoff)}</p>
       <div class="table-wrap"><table class="data-table">
         <thead><tr><th scope="col">Indicator</th><th scope="col">Highest possible score</th><th scope="col">Best Time Efficiency at that score</th></tr></thead>
         <tbody>${tradeRows}</tbody>
@@ -2006,6 +1581,8 @@ function initHowItWorks() {
     const cell = row.querySelector("td");
     cell.innerHTML = `<span class="with-icon"><span class="th-icon">${icon(INDICATORS[i].icon, 16)}</span><span>${cell.innerHTML}</span></span>`;
   });
+
+  tabsEl.hidden = MODE_IDS.length < 2;
 
   function show(id) {
     current = id;
