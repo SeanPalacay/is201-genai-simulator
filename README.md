@@ -56,3 +56,7 @@ The simulator, the rule tables, the evidence table, and the no-perfect-score che
 - **Sound** is generated in the browser. The "Sound on / Sound off" button in the header remembers the choice.
 - **Motion** switches off for visitors who set "reduce motion" on their device.
 - **Present view** on the Simulator page hides everything except the simulator, for the video demo.
+
+## Light and dark theme
+
+The site follows the visitor's device setting and has a sun/moon button in the header to switch by hand (the choice is saved in the browser). All colours are CSS variables at the top of `style.css`; the dark values are in the "Dark theme" section at the end of that file.

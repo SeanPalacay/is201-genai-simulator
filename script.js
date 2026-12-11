@@ -626,6 +626,52 @@ function band(score) {
 const CHART_FONT = '"Atkinson Hyperlegible Next", "Atkinson Hyperlegible", sans-serif';
 const BAND_COLORS = { low: "#c0392b", mid: "#d4a017", high: "#2e7d4f" };
 
+/* ---- Theme (light / dark) -------------------------------------------
+   The colours live in style.css as variables. The chart is drawn on a
+   canvas, so it reads the same variables through cssVar(). */
+function cssVar(name, fallback) {
+  if (typeof document === "undefined") return fallback;
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return v || fallback;
+}
+function isDark() {
+  return typeof document !== "undefined" && document.documentElement.classList.contains("is-dark");
+}
+/** Bar colours for the current theme (red / amber / green). */
+function bandColors() {
+  return { low: cssVar("--bad", BAND_COLORS.low), mid: cssVar("--warn", BAND_COLORS.mid), high: cssVar("--good", BAND_COLORS.high) };
+}
+/** Callbacks run after the theme changes (the chart repaints itself). */
+const themeListeners = [];
+function initTheme() {
+  const KEY = "genai-sim-theme";
+  const root = document.documentElement;
+  const btn = document.querySelector(".theme-toggle");
+  const media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  const paint = () => {
+    if (btn) btn.setAttribute("aria-label", isDark() ? "Switch to light theme" : "Switch to dark theme");
+    themeListeners.forEach((fn) => fn());
+  };
+  const set = (dark, remember) => {
+    root.classList.toggle("is-dark", dark);
+    if (remember) {
+      root.setAttribute("data-theme", dark ? "dark" : "light");
+      try { localStorage.setItem(KEY, dark ? "dark" : "light"); } catch (e) { /* private mode */ }
+    }
+    paint();
+  };
+  if (btn) btn.addEventListener("click", () => set(!isDark(), true));
+  // follow the device while the visitor has not chosen
+  if (media && media.addEventListener) {
+    media.addEventListener("change", (e) => { if (!root.hasAttribute("data-theme")) set(e.matches, false); });
+  }
+  // print on white paper whatever the theme
+  let restore = null;
+  window.addEventListener("beforeprint", () => { restore = { dark: isDark(), attr: root.getAttribute("data-theme") }; root.setAttribute("data-theme", "light"); root.classList.remove("is-dark"); });
+  window.addEventListener("afterprint", () => { if (!restore) return; if (restore.attr) root.setAttribute("data-theme", restore.attr); else root.removeAttribute("data-theme"); root.classList.toggle("is-dark", restore.dark); restore = null; });
+  paint();
+}
+
 /** Escape text before inserting it as HTML. */
 function esc(text) {
   return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -949,7 +995,7 @@ function initHome() {
 
     barsEl.innerHTML = demoInds.map(
       (ind) => `<li data-ind="${ind.id}">
-        <span class="demo-name"><span class="ind-code">${icon(ind.icon, 14)}</span>${esc(ind.name)}</span>
+        <span class="demo-name"><span class="ind-code">${icon(ind.icon, 14)}</span><span>${esc(ind.name).replace("/", "/&#8203;")}</span></span>
         <span class="demo-track"><span class="demo-fill"></span></span>
         <span class="demo-num">50</span>
       </li>`
@@ -1149,7 +1195,7 @@ function initSimulator() {
       // the chart keeps its canvas; only its rows change
       chart.data.labels = inds.map((ind) => ind.chartLabel.filter(Boolean));
       chart.data.datasets[0].data = inds.map(() => START_SCORE);
-      chart.data.datasets[0].backgroundColor = inds.map(() => BAND_COLORS.mid);
+      chart.data.datasets[0].backgroundColor = inds.map(() => bandColors().mid);
     }
   }
 
@@ -1163,7 +1209,7 @@ function initSimulator() {
       const meta = c.getDatasetMeta(0);
       ctx.save();
       const x50 = scales.x.getPixelForValue(START_SCORE);
-      ctx.strokeStyle = "rgba(10,10,10,0.4)";
+      ctx.strokeStyle = cssVar("--muted", "#737373");
       ctx.setLineDash([4, 4]);
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -1171,11 +1217,11 @@ function initSimulator() {
       ctx.lineTo(x50, c.chartArea.bottom);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = "#737373";
+      ctx.fillStyle = cssVar("--muted", "#737373");
       ctx.font = "500 11px " + CHART_FONT;
       ctx.textAlign = "center";
       ctx.fillText("start = 50", x50, c.chartArea.top - 6);
-      ctx.fillStyle = "#0a0a0a";
+      ctx.fillStyle = cssVar("--ink", "#0a0a0a");
       ctx.font = "900 14px Nunito, sans-serif";
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
@@ -1187,23 +1233,23 @@ function initSimulator() {
         const arrow = moved ? (moved > 0 ? `\u25B2${moved}` : `\u25BC${Math.abs(moved)}`) : "";
         if (moved) {
           const px = scales.x.getPixelForValue(flash.prev[id]);
-          ctx.fillStyle = "rgba(10,10,10,0.6)";
+          ctx.fillStyle = cssVar("--ink-soft", "#404040");
           ctx.fillRect(px - 1.5, bar.y - bar.height / 2 - 3, 3, bar.height + 6);
         }
         ctx.font = "900 14px Nunito, sans-serif";
         if (v > 84) {
           // keep the label inside the chart when the bar is near 100
-          ctx.fillStyle = "#ffffff";
+          ctx.fillStyle = isDark() ? "#101114" : "#ffffff";
           ctx.textAlign = "right";
           ctx.fillText(arrow ? `${arrow}  ${v}` : String(v), bar.x - 8, bar.y);
         } else {
-          ctx.fillStyle = "#0a0a0a";
+          ctx.fillStyle = cssVar("--ink", "#0a0a0a");
           ctx.textAlign = "left";
           ctx.fillText(String(v), bar.x + 8, bar.y);
           if (arrow) {
             const w = ctx.measureText(String(v)).width;
             ctx.font = "800 12px Nunito, sans-serif";
-            ctx.fillStyle = moved > 0 ? "#23603c" : "#a12f23";
+            ctx.fillStyle = moved > 0 ? cssVar("--good-ink", "#23603c") : cssVar("--bad-ink", "#a12f23");
             ctx.fillText(arrow, bar.x + 8 + w + 7, bar.y);
           }
         }
@@ -1226,7 +1272,7 @@ function initSimulator() {
         datasets: [
           {
             data: inds.map(() => START_SCORE),
-            backgroundColor: inds.map(() => BAND_COLORS.mid),
+            backgroundColor: inds.map(() => bandColors().mid),
             borderRadius: 8,
             borderSkipped: "start",
             barPercentage: 0.72,
@@ -1244,20 +1290,22 @@ function initSimulator() {
           x: {
             min: 0,
             max: 100,
-            ticks: { stepSize: 20, color: "#737373", font: { family: CHART_FONT, size: 11 } },
-            grid: { color: "#ececec" },
-            border: { color: "#d4d4d4" },
+            ticks: { stepSize: 20, color: () => cssVar("--muted", "#737373"), font: { family: CHART_FONT, size: 11 } },
+            grid: { color: () => cssVar("--line", "#ececec") },
+            border: { color: () => cssVar("--line-strong", "#d4d4d4") },
           },
           y: {
-            ticks: { autoSkip: false, color: "#0a0a0a", font: { family: CHART_FONT, size: 11.5, weight: "600" } },
+            ticks: { autoSkip: false, color: () => cssVar("--ink", "#0a0a0a"), font: { family: CHART_FONT, size: 11.5, weight: "600" } },
             grid: { display: false },
-            border: { color: "#d4d4d4" },
+            border: { color: () => cssVar("--line-strong", "#d4d4d4") },
           },
         },
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: "#111111",
+            backgroundColor: () => (isDark() ? "#f3f1ec" : "#111111"),
+            titleColor: () => (isDark() ? "#101114" : "#ffffff"),
+            bodyColor: () => (isDark() ? "#101114" : "#ffffff"),
             padding: 10,
             cornerRadius: 10,
             titleFont: { family: CHART_FONT, weight: "600" },
@@ -1302,7 +1350,7 @@ function initSimulator() {
     clearTimeout(flashTimer);
     flash = changed.length ? { prev: last.scores } : null;
     const barColors = () =>
-      inds.map((i) => BAND_COLORS[band(scores[i.id]).key] + (flash && !changed.includes(i.id) ? "59" : ""));
+      inds.map((i) => bandColors()[band(scores[i.id]).key] + (flash && !changed.includes(i.id) ? "59" : ""));
     if (flash) {
       flashTimer = setTimeout(() => {
         flash = null;
@@ -1480,6 +1528,12 @@ function initSimulator() {
   buildScoreUI();
   buildModeUI();
   buildChart();
+  // repaint the chart in the new colours when the theme changes
+  themeListeners.push(() => {
+    if (!chart || !last) return;
+    chart.data.datasets[0].backgroundColor = inds.map((i) => bandColors()[band(last.scores[i.id]).key]);
+    chart.update("none");
+  });
   render();
 }
 
@@ -1615,6 +1669,7 @@ if (typeof document !== "undefined") {
   document.addEventListener("DOMContentLoaded", () => {
     initLogo();
     initNav();
+    initTheme();
     initSound();
     const page = document.body.dataset.page;
     if (page === "home") initHome();
