@@ -466,7 +466,7 @@ Object.entries(RULE_NOTES).forEach(([modeId, map]) => {
 const SOURCE_FINDINGS = [
   { ref: REF.citations, finding: "In 84 short literature reviews written by ChatGPT, 55% of the GPT-3.5 citations and 18% of the GPT-4 citations were fabricated, and many real ones contained errors." },
   { ref: REF.kasneci, finding: "A position paper arguing that large language models in education need a clear strategy within educational systems and teaching focused on critical thinking and fact-checking." },
-  { ref: REF.guidance, finding: "UNESCO guidance calling for protection of data privacy, an age limit of 13 for classroom use, and for institutions to validate generative AI tools as ethically and pedagogically appropriate." },
+  { ref: REF.guidance, finding: "UNESCO guidance calling for protection of data privacy and for institutions to validate generative AI tools as ethically and pedagogically appropriate." },
   { ref: REF.privacy, finding: "The Data Privacy Act requires personal data to be processed for a legitimate purpose and in proportion to it, and treats education records as sensitive personal information." },
 ];
 
