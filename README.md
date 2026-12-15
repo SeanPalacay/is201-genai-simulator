@@ -59,4 +59,4 @@ The simulator, the rule tables, the evidence table, and the no-perfect-score che
 
 ## Light and dark theme
 
-The site follows the visitor's device setting and has a sun/moon button in the header to switch by hand (the choice is saved in the browser). All colours are CSS variables at the top of `style.css`; the dark values are in the "Dark theme" section at the end of that file.
+The site always opens in light mode, whatever the visitor's device setting. The sun/moon button in the header switches to dark for the current visit only. All colours are CSS variables at the top of `style.css`; the dark values are in the "Dark theme" section at the end of that file.

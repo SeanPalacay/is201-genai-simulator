@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <!-- Theme: apply the saved choice (or the device setting) before the page paints -->
+  <meta name="color-scheme" content="only light">
+  <!-- Theme: the site always opens in light mode. Dark applies only after the
+       visitor presses the sun/moon button, and only for the current visit. -->
   <script>
     (function () {
       var saved = null;
-      try { saved = localStorage.getItem("genai-sim-theme"); } catch (e) {}
-      var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      try { saved = sessionStorage.getItem("genai-sim-theme"); localStorage.removeItem("genai-sim-theme"); } catch (e) {}
+      var dark = saved === "dark";
       var root = document.documentElement;
-      if (saved) root.setAttribute("data-theme", saved);
+      root.setAttribute("data-theme", dark ? "dark" : "light");
       root.classList.toggle("is-dark", dark);
     })();
   </script>

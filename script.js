@@ -647,7 +647,6 @@ function initTheme() {
   const KEY = "genai-sim-theme";
   const root = document.documentElement;
   const btn = document.querySelector(".theme-toggle");
-  const media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   const paint = () => {
     if (btn) btn.setAttribute("aria-label", isDark() ? "Switch to light theme" : "Switch to dark theme");
     themeListeners.forEach((fn) => fn());
@@ -656,15 +655,12 @@ function initTheme() {
     root.classList.toggle("is-dark", dark);
     if (remember) {
       root.setAttribute("data-theme", dark ? "dark" : "light");
-      try { localStorage.setItem(KEY, dark ? "dark" : "light"); } catch (e) { /* private mode */ }
+      // kept for this visit only: the next visit opens in light mode again
+      try { sessionStorage.setItem(KEY, dark ? "dark" : "light"); } catch (e) { /* private mode */ }
     }
     paint();
   };
   if (btn) btn.addEventListener("click", () => set(!isDark(), true));
-  // follow the device while the visitor has not chosen
-  if (media && media.addEventListener) {
-    media.addEventListener("change", (e) => { if (!root.hasAttribute("data-theme")) set(e.matches, false); });
-  }
   // print on white paper whatever the theme
   let restore = null;
   window.addEventListener("beforeprint", () => { restore = { dark: isDark(), attr: root.getAttribute("data-theme") }; root.setAttribute("data-theme", "light"); root.classList.remove("is-dark"); });

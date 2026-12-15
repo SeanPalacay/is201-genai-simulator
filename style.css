@@ -1251,29 +1251,12 @@ h3, .control legend, .brand { letter-spacing: -0.01em; }
 
 /* =====================================================================
    Dark theme
-   Follows the device setting, and the sun/moon button in the header
-   overrides it (the choice is remembered). Declaring our own dark
-   colours also stops browsers from force-inverting the page.
+   The site always opens in light mode, whatever the device setting.
+   The sun/moon button in the header switches to dark for the current
+   visit only. "only light" stops browsers from force-darkening the page.
    Only the colour variables change; the layout is identical.
    ===================================================================== */
-:root { color-scheme: light; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-  --paper: #101114; --surface: #1b1c21; --surface-2: #23242b; --track: #2c2d35;
-  --band: #15161a; --band-deep: #08080a; --inverse: #262833; --glass: rgba(27, 28, 33, 0.88);
-  --ink: #f3f1ec; --ink-soft: #cfccc5; --muted: #a09d96; --line: #2f3038; --line-strong: #44454f;
-  --accent: #f3f1ec; --accent-dark: #ffffff; --accent-hover: #ffffff; --accent-soft: #2c2d35; --on-accent: #101114;
-  --gold: #93a1ff; --teal: #93a1ff; --gold-soft: #232949; --teal-soft: #232949; --on-teal: #0c1033; --teal-line: #3a4380; --hl: #3a45a8;
-  --good: #3fb67c; --good-ink: #7fdcaa; --good-soft: #15301f;
-  --warn: #e2b436; --warn-ink: #f1cf72; --warn-soft: #33290c;
-  --bad: #e8695c; --bad-ink: #ff9f95; --bad-soft: #3b1a16;
-  --hard-shadow: rgba(0, 0, 0, 0.5);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.4), 0 14px 32px rgba(0, 0, 0, 0.5);
-  color-scheme: dark;
-  }
-}
+:root { color-scheme: only light; }
 :root[data-theme="dark"] {
   --paper: #101114; --surface: #1b1c21; --surface-2: #23242b; --track: #2c2d35;
   --band: #15161a; --band-deep: #08080a; --inverse: #262833; --glass: rgba(27, 28, 33, 0.88);
